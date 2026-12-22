@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lunar. 晚安仪式 · 助眠站</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0B1026">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;background:#0B1026;color:#E6E9F5;line-height:2.05;-webkit-font-smoothing:antialiased}
+.wrap{max-width:620px;margin:0 auto;padding:0 22px 90px}
+.hero{padding:44px 0 10px;text-align:center}
+.moon{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F4F1E1,#C9CCE0 60%,#8E93B5);box-shadow:0 0 24px rgba(244,241,225,.25)}
+.spot{font-size:.6rem;letter-spacing:.4em;color:#7C86B8;font-family:Courier New,monospace}
+h1{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin:8px 0 0;color:#F4F1E1}
+h1 b{color:#9FB0E8}
+.sub{font-size:.76rem;color:#8E97C4}
+.div{width:52px;height:1.5px;background:#3D4879;margin:14px auto 0}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1}
+/* tabs */
+.tabs{display:flex;gap:8px;justify-content:center;margin-top:18px;position:sticky;top:0;background:rgba(11,16,38,.92);backdrop-filter:blur(10px);z-index:20;padding:10px 0 8px}
+.tb{border:1.5px solid #3D4879;background:transparent;border-radius:99px;font-size:.7rem;font-weight:700;padding:8px 16px;color:#9FB0E8;font-family:inherit;cursor:pointer}
+.tb.on{background:#F4F1E1;color:#0B1026;border-color:#F4F1E1}
+/* 卡 */
+.card{background:rgba(255,255,255,.05);border:1.5px solid #2A3358;border-radius:18px;padding:18px 18px;margin-top:14px}
+.card h3{font-size:.92rem;font-weight:800;color:#F4F1E1}
+.card .q{font-size:.8rem;color:#AAB3DA;margin:4px 0 10px}
+/* 今晚问候 */
+.greet{font-size:1.05rem;font-weight:800;color:#F4F1E1;text-align:center;margin-top:6px}
+.now{font-size:.68rem;color:#7C86B8;font-family:Courier New,monospace;text-align:center;letter-spacing:.14em}
+/* 仪式步 */
+.steps{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.stp{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.04);border:1.5px solid #2A3358;border-radius:15px;padding:14px 15px;cursor:pointer;transition:.2s}
+.stp:active{transform:scale(.985)}
+.stp .ic{font-size:1.3rem}
+.stp .tt{flex:1}
+.stp h3{font-size:.86rem;font-weight:800;color:#F4F1E1}
+.stp p{font-size:.7rem;color:#8E97C4}
+.stp .go{font-size:.66rem;color:#9FB0E8;font-weight:800}
+/* 呼吸 */
+.breath{position:relative;width:210px;height:210px;margin:18px auto 6px}
+.bc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(159,176,232,.35),rgba(159,176,232,.08));border:1.5px solid #3D4879;transition:transform 4s cubic-bezier(.4,0,.6,1);transform:scale(.62)}
+.bc.expand{transform:scale(1)}
+.bt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.bt .ph{font-size:1.05rem;font-weight:800;color:#F4F1E1}
+.bt .num{font-size:2rem;font-weight:800;color:#9FB0E8;font-family:Courier New,monospace}
+.bctl{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.ab{border:1.5px solid #3D4879;background:rgba(255,255,255,.05);border-radius:99px;font-size:.7rem;font-weight:700;padding:10px 16px;color:#9FB0E8;font-family:inherit;cursor:pointer}
+.ab.gold{background:#F4F1E1;color:#0B1026;border-color:#F4F1E1}
+.rounds{font-size:.66rem;color:#7C86B8;text-align:center;margin-top:9px;font-family:Courier New,monospace;letter-spacing:.1em}
+/* 身体扫描 */
+.scan .prog{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.scan .prog i{width:100%;height:0;display:none}
+.pill{border:1px solid #2A3358;border-radius:99px;font-size:.64rem;padding:4px 10px;color:#7C86B8;font-family:inherit;background:transparent;cursor:pointer}
+.pill.on{background:#9FB0E8;color:#0B1026;border-color:#9FB0E8;font-weight:800}
+.snowp{margin-top:12px;text-align:center}
+.snowp .big{font-size:1.15rem;font-weight:800;color:#F4F1E1}
+.snowp .sm{font-size:.72rem;color:#8E97C4}
+/* 白噪音 */
+.vol{display:flex;gap:9px;align-items:center;margin-top:10px}
+.vol input[type=range]{flex:1;accent-color:#9FB0E8;height:28px}
+.timer{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+/* 账本 */
+.log{background:rgba(255,255,255,.04);border:1.5px solid #2A3358;border-radius:18px;padding:16px;margin-top:14px}
+.log h3{font-size:.9rem;font-weight:800;color:#F4F1E1}
+.log p{font-size:.72rem;color:#8E97C4;margin:4px 0 10px}
+.log input,.log select,.log textarea{width:100%;font-family:inherit;font-size:16px;border:1.5px solid #3D4879;border-radius:10px;padding:9px 12px;margin-bottom:9px;background:rgba(255,255,255,.06);color:#F4F1E1;outline:none}
+.log select option{color:#1C1B18}
+.log input:focus,.log textarea:focus{border-color:#9FB0E8}
+.log textarea{min-height:44px;resize:none}
+.log .saveb{width:100%;border:none;background:#9FB0E8;color:#0B1026;font-family:inherit;font-size:.82rem;font-weight:800;border-radius:99px;padding:13px;cursor:pointer}
+.stat{display:flex;gap:18px;justify-content:center;margin:12px 0}
+.sdit .v{font-size:1.2rem;color:#9FB0E8;font-weight:800}
+.sdit .k{font-size:.55rem;color:#7C86B8;letter-spacing:.18em}
+.hist{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.hrow{display:flex;gap:10px;align-items:center;font-size:.74rem;color:#AAB3DA;border-bottom:1px dashed #2A3358;padding-bottom:7px}
+.hrow .d{font-family:Courier New,monospace;color:#7C86B8;font-size:.66rem;min-width:78px}
+.hrow .hrs{color:#F4F1E1;font-weight:800}
+.hrow .face{font-size:1rem}
+.foot{text-align:center;padding:24px 0 0;border-top:1px solid #2A3358;margin-top:30px}
+.foot p{font-size:.56rem;color:#5E6A9E;line-height:2.2}
+#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(12px);background:#F4F1E1;color:#0B1026;font-size:.74rem;font-weight:700;padding:9px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:99;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.hide{display:none!important}
+.dimm{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:2s;z-index:50}
+.dimm.on{opacity:.75;pointer-events:auto}
+.dimm .t{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#F4F1E1;font-size:.9rem;opacity:0;transition:2s}
+.dimm.on .t{opacity:.9}
+</style>
+</head>
+<body>
+<canvas class="stars" id="stars"></canvas>
+<div class="wrap">
+ <header class="hero">
+  <div class="moon"></div>
+  <div class="spot">GOODNIGHT RITUAL · 晚安仪式</div>
+  <h1>lunar<b>.</b> 晚安仪式</h1>
+  <div class="sub">把今天放下，把身体交给夜色</div>
+  <div class="div"></div>
+ </header>
+ <div class="tabs">
+  <button class="tb on" id="t0" onclick="tab(0)">今晚</button>
+  <button class="tb" id="t1" onclick="tab(1)">呼吸</button>
+  <button class="tb" id="t2" onclick="tab(2)">声音</button>
+  <button class="tb" id="t3" onclick="tab(3)">账本</button>
+ </div>
+
+ <div id="p0">
+  <div class="greet" id="greet">夜深了</div>
+  <div class="now" id="now"></div>
+  <div class="steps">
+   <div class="stp" onclick="tab(1)"><span class="ic">🫧</span><div class="tt"><h3>4-7-8 呼吸 · 四轮</h3><p>吸气 4 秒 · 屏息 7 秒 · 呼气 8 秒——副交感神经的开关</p></div><span class="go">开始 →</span></div>
+   <div class="stp" onclick="tab(2)"><span class="ic">🌧️</span><div class="tt"><h3>雨声或深海 · 白噪音</h3><p>纯本地合成 · 30 分钟自动淡出 · 离开页面自动静音</p></div><span class="go">点灯 →</span></div>
+   <div class="stp" onclick="startScan()"><span class="ic">🌙</span><div class="tt"><h3>身体扫描 · 从额头到脚趾</h3><p>7 个部位逐段放松 · 全程约 2 分钟</p></div><span class="go">开始 →</span></div>
+   <div class="stp" onclick="tab(3)"><span class="ic">📖</span><div class="tt"><h3>记一笔昨晚</h3><p>几点睡、几点醒、睡得怎么样——睡眠账本</p></div><span class="go">记账 →</span></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+   <h3>睡前最后一眼</h3>
+   <div class="q">看完这句，就把手机屏幕朝下吧。</div>
+   <div style="text-align:center;font-size:1.02rem;font-weight:800;color:#F4F1E1" id="goodnight">「今天已经尽力了，剩下的交给夜晚。」</div>
+   <div class="bctl"><button class="ab" onclick="dimScreen()">😴 调暗屏幕 · 晚安</button></div>
+  </div>
+ </div>
+
+ <div id="p1" class="hide">
+  <div class="card breath-card">
+   <h3>4-7-8 呼吸</h3>
+   <div class="q">跟着圆圈：膨胀=吸气 4 秒 · 停留=屏息 7 秒 · 收缩=呼气 8 秒。四轮为一组，做 1-2 组就会困。</div>
+   <div class="breath"><div class="bc" id="bc"></div><div class="bt"><div class="ph" id="bph">准备</div><div class="num" id="bnum">·</div></div></div>
+   <div class="rounds" id="brounds">ROUND 0 / 4</div>
+   <div class="bctl"><button class="ab gold" id="bbtn" onclick="toggleBreath()">开始</button><button class="ab" onclick="resetBreath()">重来</button></div>
+  </div>
+  <div class="card">
+   <h3>为什么要 4-7-8？</h3>
+   <div class="q">呼气比吸气长，会激活副交感神经（身体的刹车系统），心率慢下来，大脑收到「安全」的信号。它在睡前和焦虑时都好用——这不是玄学，是生理学。</div>
+  </div>
+ </div>
+
+ <div id="p2" class="hide">
+  <div class="card">
+   <h3>🌧️ 雨声 · Rain</h3>
+   <div class="q">粉红噪声合成，像一层盖住世界的雨。适合心乱的时候。</div>
+   <div class="bctl"><button class="ab" id="rainBtn" onclick="toggleNoise('rain')">播放</button></div>
+  </div>
+  <div class="card">
+   <h3>🌊 深海 · Deep Ocean</h3>
+   <div class="q">棕噪声，低沉绵密，像海底的重量。适合想彻底放空。</div>
+   <div class="bctl"><button class="ab" id="oceanBtn" onclick="toggleNoise('ocean')">播放</button></div>
+   <div class="vol"><span style="font-size:.7rem;color:#8E97C4">音量</span><input type="range" id="vol" min="0" max="100" value="45" oninput="setVol()"></div>
+   <div class="timer">
+    <span style="font-size:.7rem;color:#8E97C8;align-self:center;color:#8E97C4">定时淡出</span>
+    <button class="pill on" data-min="0" onclick="setTimer(0,this)">不停</button>
+    <button class="pill" data-min="15" onclick="setTimer(15,this)">15 分</button>
+    <button class="pill" data-min="30" onclick="setTimer(30,this)">30 分</button>
+    <button class="pill" data-min="60" onclick="setTimer(60,this)">60 分</button>
+   </div>
+  </div>
+  <div class="card">
+   <h3>🔊 使用约定</h3>
+   <div class="q">声音离开这个页面会自动安静；你手动关掉的，我不会偷偷再打开。音量建议调低——它只是睡意的底噪，不是主角。</div>
+  </div>
+ </div>
+
+ <div id="p3" class="hide">
+  <div class="log">
+   <h3>记一笔昨晚</h3>
+   <p>记下就寝和起床时间，睡眠时长自动算好。连续记，你会看见自己的睡眠脸。</p>
+   <input type="time" id="slTime" title="昨晚几点睡">
+   <input type="time" id="wkTime" title="今早几点醒">
+   <select id="qual">
+    <option value="5">🌕 睡得很饱</option>
+    <option value="4">🌖 睡得不错</option>
+    <option value="3">🌗 一般，还行</option>
+    <option value="2">🌙 有点累</option>
+    <option value="1">☁️ 几乎没睡好</option>
+   </select>
+   <textarea id="note" placeholder="一句话（可选）：梦见了什么 / 昨晚熬夜原因……"></textarea>
+   <button class="saveb" onclick="saveLog()">记好了 · 晚安收笔</button>
+  </div>
+  <div class="card">
+   <div class="stat">
+    <div class="sdit"><div class="v" id="st1">0</div><div class="k">连续记</div></div>
+    <div class="sdit"><div class="v" id="st2">—</div><div class="k">平均时长</div></div>
+    <div class="sdit"><div class="v" id="st3">0</div><div class="k">记录笔数</div></div>
+   </div>
+   <div class="hist" id="hist"></div>
+  </div>
+ </div>
+
+ <div class="foot">
+  <p>lunar. 晚安仪式 · 呼吸+白噪音+身体扫描+睡眠账本<br>声音纯本地合成 · 数据保存在本机 · 长期失眠请咨询医生</p>
+ </div>
+</div>
+<div id="toast"></div>
+<div class="dimm" id="dimm" onclick="undim()"><div class="t">晚安 🌙（点击任意处返回）</div></div>
+<script>
+var KEY='lunar_v1';
+var D={};
+try{D=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+if(!D.log)D.log={};
+function $(i){return document.getElementById(i)}
+function save(){localStorage.setItem(KEY,JSON.stringify(D))}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1700)}
+/* tab */
+function tab(n){
+ [0,1,2,3].forEach(function(x){$('t'+x).classList.toggle('on',x===n);$('p'+x).classList.toggle('hide',x!==n)});
+ window.scrollTo(0,0);
+}
+/* 问候 */
+function greet(){
+ var h=new Date().getHours();
+ $('greet').textContent=h<4?'凌晨了，早点休息':h<11?'早上好':h<14?'午安':h<18?'下午好':h<23?'夜深了，准备放下今天':'夜深了';
+ $('now').textContent='NOW '+new Date().toTimeString().slice(0,5);
+}
+greet();setInterval(function(){greet();renderStreak()},30000);
+/* 星空 */
+(function(){
+ var c=$('stars'),ctx=c.getContext('2d');
+ function rs(){c.width=innerWidth;c.height=innerHeight;ctx.clearRect(0,0,c.width,c.height);for(var i=0;i<90;i++){var x=Math.random()*c.width,y=Math.random()*c.height,r=Math.random()*1.1;ctx.globalAlpha=.25+Math.random()*.5;ctx.fillStyle='#C9CCE0';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}}
+ rs();addEventListener('resize',rs);
+})();
+/* 4-7-8 */
+var BH={on:false,phase:'',t:null,left:0,round:0};
+var PHASES=[['吸气',4,'expand'],['屏息',7,''],['呼气',8,'']];
+function bset(ph,num,cls){
+ $('bph').textContent=ph;$('bnum').textContent=num;
+ $('bc').className='bc'+(cls?' '+cls:'');
+}
+function tick(){
+ var p=PHASES[BH.phase];
+ bset(p[0],BH.left,BH.phase===0?'expand':BH.phase===2?'':'');
+ if(BH.left>0){BH.left--;BH.t=setTimeout(tick,1000)}
+ else{
+  BH.phase++;
+  if(BH.phase>=3){BH.round++;$('brounds').textContent='ROUND '+Math.min(BH.round,4)+' / 4';
+   if(BH.round>=4){bset('完成','🌙','');BH.on=false;$('bbtn').textContent='再来一组';toast('🌙 四轮完成 · 身体已经知道该睡了');return}
+   BH.phase=0;BH.left=PHASES[0][1];setTimeout(function(){tick()},600);
+  } else BH.left=PHASES[BH.phase][1],setTimeout(tick,50);
+ }
+}
+function toggleBreath(){
+ if(BH.on){BH.on=false;clearTimeout(BH.t);$('bbtn').textContent='继续';bset('暂停','·','');return}
+ BH.on=true;$('bbtn').textContent='暂停';
+ if(BH.phase===''&&BH.round===0){BH.phase=0;BH.left=PHASES[0][1];$('brounds').textContent='ROUND 1 / 4';tick()}
+ else{tick()}
+}
+function resetBreath(){BH={on:false,phase:'',t:null,left:0,round:0};clearTimeout(BH.t);bset('准备','·','');$('brounds').textContent='ROUND 0 / 4';$('bbtn').textContent='开始'}
+/* 身体扫描 */
+var PARTS=['额头','下颌','肩膀','双臂','胸口','双腿','脚趾'];
+function startScan(){tab(0);var i=0;toast('🌙 身体扫描开始 · 跟着提示放松');
+ function step(){
+  if(i>=PARTS.length){toast('✓ 身体已经安顿好了 · 晚安');return}
+  toast('放松你的'+PARTS[i]+'……感受它变沉');i++;setTimeout(step,18000);
+ }
+ step();
+}
+/* WebAudio：白噪音（粉/棕）+家规 */
+var AC=null,NODES=null,CUR='',USER_OFF=false,TIMER=null;
+function mkNoise(type){
+ var ac=AC,rate=ac.sampleRate,len=rate*2,buf=ac.createBuffer(1,len,rate),d=buf.getChannelData(0);
+ if(type==='rain'){
+  var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(var i=0;i<len;i++){var w=Math.random()*2-1;
+   b0=.998*b0+w*.029;b1=.985*b1+w*.032;b2=.95*b2+w*.048;b3=.85*b3+w*.058;b4=.75*b4+w*.09;b5=.55*b5+w*.12;b6=.3*b6+w*.16;
+   d[i]=(b0+b1+b2+b3+b4+b5+b6)*.55;
+  }
+ }else{
+  var last=0;
+  for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
+ }
+ var src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+ var g=ac.createGain();g.gain.value=0;
+ src.connect(g);g.connect(ac.destination);src.start();
+ return g;
+}
+function ensureAC(){
+ if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}
+ if(AC.state==='suspended')AC.resume();
+}
+function toggleNoise(type){
+ if(CUR===type){stopNoise();return}
+ ensureAC();USER_OFF=false;
+ if(NODES)NODES.gain.gain.linearRampToValueAtTime(0,AC.currentTime+.4),setTimeout(function(){try{NODES.src.stop()}catch(e){}},500);
+ NODES={src:null,gain:mkNoise(type)};CUR=type;
+ NODES.gain.gain.linearRampToValueAtTime($('vol').value/100*.5,AC.currentTime+1.5);
+ $('rainBtn').textContent=type==='rain'?'停止':'播放';$('oceanBtn').textContent=type==='ocean'?'停止':'播放';
+ toast(type==='rain'?'🌧️ 雨声开了 · 音量宜小':'🌊 深海开了 · 音量宜小');
+ if(TIMER)clearTimeout(TIMER);
+}
+function stopNoise(){
+ if(NODES&&AC){NODES.gain.gain.linearRampToValueAtTime(0,AC.currentTime+.6);var n=NODES;setTimeout(function(){try{n.gain.disconnect()}catch(e){}},700)}
+ NODES=null;CUR='';
+ $('rainBtn').textContent='播放';$('oceanBtn').textContent='播放';
+ if(TIMER){clearTimeout(TIMER);TIMER=null}
+}
+function setVol(){if(NODES&&AC)NODES.gain.gain.linearRampToValueAtTime($('vol').value/100*.5,AC.currentTime+.15)}
+function setTimer(min,btn){
+ document.querySelectorAll('.pill').forEach(function(p){p.classList.remove('on')});btn.classList.add('on');
+ if(TIMER){clearTimeout(TIMER);TIMER=null}
+ if(min>0){TIMER=setTimeout(function(){stopNoise();toast('⏱ 定时到 · 声音已淡出')},min*60000);toast('⏱ '+min+' 分钟后自动淡出')}
+}
+/* 家规：hidden 静音 + 切回恢复（用户没手动关的才恢复） */
+var SOUND_WANTED=false;
+function onVis(hid){
+ if(hid&&NODES&&AC){NODES.gain.gain.linearRampToValueAtTime(0,AC.currentTime+.5);SOUND_WANTED=true}
+ else if(!hid&&SOUND_WANTED&&NODES&&AC&&CUR){SOUND_WANTED=false;NODES.gain.gain.linearRampToValueAtTime($('vol').value/100*.5,AC.currentTime+1)}
+}
+document.addEventListener('visibilitychange',function(){onVis(document.hidden)});
+/* 调暗屏 */
+function dimScreen(){$('dimm').classList.add('on')}
+function undim(){$('dimm').classList.remove('on')}
+/* 账本 */
+function mins(t){var a=t.split(':');return +a[0]*60+ +a[1]}
+function dur(st,wt){var d=mins(wt)-mins(st);if(d<=0)d+=1440;return d}
+function saveLog(){
+ var st=$('slTime').value,wt=$('wkTime').value;
+ if(!st||!wt){toast('把就寝和起床时间填上');return}
+ var today=new Date();var key=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+ D.log[key]={st:st,wt:wt,q:+$('qual').value,note:$('note').value.trim()};
+ save();renderHist();renderStreak();
+ toast('✓ 记好了 · '+Math.floor(dur(st,wt)/60)+'小时'+dur(st,wt)%60+'分');
+ $('note').value='';
+}
+function renderStreak(){
+ var n=0;var d=new Date();
+ for(;;){var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(D.log[k])n++;else break;d.setDate(d.getDate()-1)}
+ $('st1').textContent=n;$('st3').textContent=Object.keys(D.log).length;
+ var ks=Object.keys(D.log);var tot=0;
+ ks.forEach(function(k){tot+=dur(D.log[k].st,D.log[k].wt)});
+ $('st2').textContent=ks.length?Math.floor(tot/ks.length/60)+'h'+Math.round(tot/ks.length%60)+'m':'—';
+}
+function renderHist(){
+ var ks=Object.keys(D.log).sort().reverse().slice(0,10);
+ $('hist').innerHTML=ks.map(function(k){
+  var L=D.log[k];var f=['☁️','🌙','🌗','🌖','🌕'][L.q-1];
+  return '<div class="hrow"><span class="d">'+k.slice(5)+'</span><span class="face">'+f+'</span><span class="hrs">'+Math.floor(dur(L.st,L.wt)/60)+'h'+dur(L.st,L.wt)%60+'m</span><span style="color:#7C86B8;font-size:.66rem">'+L.st+'→'+L.wt+'</span></div>';
+ }).join('');
+}
+renderHist();renderStreak();
+</script>
+</body>
+</html>
